@@ -1,0 +1,3 @@
+square	1	x^2
+avg	2	(x+y)/2
+norm	2	sqrt(square(x)+square(y))

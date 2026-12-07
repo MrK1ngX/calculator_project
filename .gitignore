@@ -1,0 +1,9 @@
+/.idea/
+/build/
+/cmake-build-*/
+/.qa/
+/CMakeUserPresets.json
+/cmake/LocalQt.cmake
+/calculator_project.zip
+/docs/*.docx
+*.tmp
