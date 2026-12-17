@@ -1,10 +1,17 @@
+#include "builtin_operation.hpp"
 #include "calculator.hpp"
+#include "calculator_session.hpp"
+
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
+
 int main() {
     calc::Calculator c;
     int checks=0;
@@ -48,6 +55,39 @@ int main() {
         fails([&]{c.evaluate(std::string(200,'(')+"1"+std::string(200,')'));});
         fails([&]{c.evaluate(std::string(5000,'1'));});
         c.removeFormula("norm"); c.removeFormula("square"); ++checks;
+
+        const auto cube = std::make_shared<calc::BuiltinOperation>(
+            1, "Куб числа", [](const std::vector<double>& args) {
+                return args[0] * args[0] * args[0];
+            });
+        c.registerOperation("cube", cube);
+        expect("cube(3)", 27);
+        fails([&] { c.registerOperation("cube", cube); });
+        fails([&] { c.registerOperation("empty", nullptr); });
+        fails([&] { cube->invoke(c, {}); });
+        fails([&] { c.removeFormula("cube"); });
+        c.addFormula("shift", 1, "cube(x) + 1");
+        c.addFormula("shifted", 1, "shift (x) * 2");
+        fails([&] { c.removeFormula("shift"); });
+        expect("shifted(2)", 18);
+        c.removeFormula("shifted");
+        c.removeFormula("shift");
+        expect("cube(2)", 8);
+
+        calc::CalculatorSession session(file);
+        session.addFormula("twice", 1, "2*x");
+        calc::CalculatorSession reopened(file);
+        reopened.load();
+        if (reopened.calculator().evaluate("twice(7)") != 14) {
+            throw std::runtime_error("Saved operation was not restored");
+        }
+        ++checks;
+        calc::CalculatorSession blocked(file / "operations.tsv");
+        fails([&] { blocked.addFormula("unsaved", 1, "x+1"); });
+        if (blocked.calculator().formulaCount() != 0) {
+            throw std::runtime_error("Failed save changed the session");
+        }
+        ++checks;
         std::cout<<"PASS: "<<checks<<" checks\n";
     } catch(const std::exception& e) {std::cerr<<"FAIL: "<<e.what()<<'\n'; return 1;}
 }

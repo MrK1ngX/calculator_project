@@ -5,7 +5,24 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(calculator_core src/calculator.cpp)
+add_library(calculator_core
+    include/calculator.hpp
+    include/calculator_session.hpp
+    include/parser.hpp
+    include/operation.hpp
+    include/operation_registry.hpp
+    include/builtin_operation.hpp
+    include/formula_operation.hpp
+    include/formula_storage.hpp
+    src/calculator.cpp
+    src/calculator_session.cpp
+    src/operation_registry.cpp
+    src/parser.cpp
+    src/operation.cpp
+    src/builtin_operation.cpp
+    src/formula_operation.cpp
+    src/formula_storage.cpp
+)
 target_include_directories(calculator_core PUBLIC include)
 if(MSVC)
     target_compile_options(calculator_core PUBLIC /utf-8 /W4)
@@ -17,7 +34,17 @@ option(CALCULATOR_BUILD_GUI "Build the Qt Widgets calculator" ON)
 if(CALCULATOR_BUILD_GUI)
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/LocalQt.cmake" OPTIONAL)
     find_package(Qt6 REQUIRED COMPONENTS Widgets)
-    qt_add_executable(calculator_project WIN32 src/main_qt.cpp)
+    qt_add_executable(calculator_project WIN32
+        include/gui/calculator_window.hpp
+        include/gui/calculator_panel.hpp
+        include/gui/operations_panel.hpp
+        include/gui/controls.hpp
+        src/main_qt.cpp
+        src/gui/calculator_window.cpp
+        src/gui/calculator_panel.cpp
+        src/gui/operations_panel.cpp
+    )
+    set_target_properties(calculator_project PROPERTIES AUTOMOC ON)
     target_link_libraries(calculator_project PRIVATE calculator_core Qt6::Widgets)
 
     if(WIN32 AND TARGET Qt6::windeployqt)
