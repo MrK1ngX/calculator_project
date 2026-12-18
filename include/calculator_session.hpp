@@ -2,6 +2,9 @@
 
 #include "calculator.hpp"
 
+#include <filesystem>
+#include <string>
+
 namespace calc {
 
 class CalculatorSession {

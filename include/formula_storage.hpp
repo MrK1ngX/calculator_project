@@ -2,6 +2,8 @@
 
 #include "calculator.hpp"
 
+#include <filesystem>
+
 namespace calc {
 
 class FormulaStorage {
