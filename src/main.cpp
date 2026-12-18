@@ -1,7 +1,5 @@
 #include "gui/calculator_window.hpp"
 
-#include <iostream>
-
 #include <QApplication>
 #include <QStandardPaths>
 
@@ -12,12 +10,7 @@ namespace {
 std::filesystem::path userStoragePath() {
     const auto location = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     if (location.isEmpty()) return {};
-#ifdef _WIN32
-    const std::filesystem::path base(location.toStdWString());
-#else
-    const std::filesystem::path base = std::filesystem::u8path(location.toUtf8().toStdString());
-#endif
-    return base / "ExtensibleCalculator" / "operations.tsv";
+    return std::filesystem::path(location.toStdWString()) / "ExtensibleCalculator" / "operations.tsv";
 }
 
 }

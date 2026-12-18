@@ -2,28 +2,16 @@
 
 #include <fstream>
 #include <stdexcept>
+#include <system_error>
 #include <utility>
-
-#ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
 #include <windows.h>
-#endif
 
 namespace calc {
 namespace {
 
 void replaceFile(const std::filesystem::path& temporary, const std::filesystem::path& path) {
-    std::error_code error;
-#ifdef _WIN32
     if (!MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-        error = std::error_code(static_cast<int>(GetLastError()), std::system_category());
-    }
-#else
-    std::filesystem::rename(temporary, path, error);
-#endif
-    if (error) {
+        const std::error_code error(static_cast<int>(GetLastError()), std::system_category());
         throw std::runtime_error("Не удалось сохранить файл операций: " + error.message());
     }
 }

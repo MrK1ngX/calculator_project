@@ -24,42 +24,33 @@ add_library(calculator_core
     src/formula_storage.cpp
 )
 target_include_directories(calculator_core PUBLIC include)
+target_compile_definitions(calculator_core PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 if(MSVC)
     target_compile_options(calculator_core PUBLIC /utf-8 /W4)
 else()
     target_compile_options(calculator_core PUBLIC -Wall -Wextra -Wpedantic)
 endif()
 
-option(CALCULATOR_BUILD_GUI "Build the Qt Widgets calculator" ON)
-if(CALCULATOR_BUILD_GUI)
-    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/LocalQt.cmake" OPTIONAL)
-    find_package(Qt6 REQUIRED COMPONENTS Widgets)
-    qt_add_executable(calculator_project WIN32
-        include/gui/calculator_window.hpp
-        include/gui/calculator_panel.hpp
-        include/gui/operations_panel.hpp
-        include/gui/controls.hpp
-        src/main_qt.cpp
-        src/gui/calculator_window.cpp
-        src/gui/calculator_panel.cpp
-        src/gui/operations_panel.cpp
-    )
-    set_target_properties(calculator_project PROPERTIES AUTOMOC ON)
-    target_link_libraries(calculator_project PRIVATE calculator_core Qt6::Widgets)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/LocalQt.cmake" OPTIONAL)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-    if(WIN32 AND TARGET Qt6::windeployqt)
-        get_filename_component(compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
-        add_custom_command(TARGET calculator_project POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E env "PATH=${compiler_bin};$ENV{PATH}"
-                "$<TARGET_FILE:Qt6::windeployqt>"
-                --no-translations --no-opengl-sw "$<TARGET_FILE:calculator_project>"
-            COMMENT "Deploying Qt runtime next to calculator_project"
-            VERBATIM)
-    endif()
-endif()
+qt_add_executable(calculator_project WIN32
+    include/gui/calculator_window.hpp
+    include/gui/calculator_panel.hpp
+    include/gui/operations_panel.hpp
+    include/gui/controls.hpp
+    src/main.cpp
+    src/gui/calculator_window.cpp
+    src/gui/calculator_panel.cpp
+    src/gui/operations_panel.cpp
+)
+set_target_properties(calculator_project PROPERTIES AUTOMOC ON)
+target_link_libraries(calculator_project PRIVATE calculator_core Qt6::Widgets)
 
-add_executable(calculator_cli EXCLUDE_FROM_ALL src/cli.cpp)
-target_link_libraries(calculator_cli PRIVATE calculator_core)
-if(MINGW)
-    target_link_options(calculator_cli PRIVATE -static)
-endif()
+get_filename_component(compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+add_custom_command(TARGET calculator_project POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E env "PATH=${compiler_bin};$ENV{PATH}"
+        "$<TARGET_FILE:Qt6::windeployqt>"
+        --no-translations --no-opengl-sw "$<TARGET_FILE:calculator_project>"
+    COMMENT "Deploying Qt runtime next to calculator_project"
+    VERBATIM)
