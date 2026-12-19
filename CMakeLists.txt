@@ -10,6 +10,7 @@ add_executable(calculator_project WIN32
     src/main.cpp
     src/calculator_window.cpp
     src/calculator.cpp
+    src/operation.cpp
     src/parser.cpp
 )
 target_include_directories(calculator_project PRIVATE include)
