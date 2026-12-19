@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -9,22 +10,30 @@ class Calculator;
 
 class Operation {
 public:
+    explicit Operation(int arity) : arity(arity) {}
     virtual ~Operation() = default;
-    int arity() const { return arity_; }
-    const std::string& description() const { return description_; }
-    const std::string& formula() const { return formula_; }
-    bool isFormula() const { return !formula_.empty(); }
-    virtual bool dependsOn(const std::string&) const { return false; }
-    double invoke(const Calculator& calculator, const std::vector<double>& args, int depth = 0) const;
+    virtual double execute(const Calculator& calculator,
+                           const std::vector<double>& args, int depth) const = 0;
 
-protected:
-    Operation(int arity, std::string description, std::string formula = {});
+    const int arity;
+    std::string formula;
+    std::vector<std::string> dependencies;
+};
+
+class BuiltinOperation : public Operation {
+public:
+    BuiltinOperation(int arity, std::function<double(const std::vector<double>&)> function);
+    double execute(const Calculator&, const std::vector<double>& args, int) const override;
 
 private:
-    const int arity_;
-    const std::string description_;
-    const std::string formula_;
-    virtual double execute(const Calculator&, const std::vector<double>&, int depth) const = 0;
+    std::function<double(const std::vector<double>&)> function_;
+};
+
+class FormulaOperation : public Operation {
+public:
+    FormulaOperation(const Calculator& calculator, int arity, const std::string& text);
+    double execute(const Calculator& calculator,
+                   const std::vector<double>& args, int depth) const override;
 };
 
 }

@@ -21,7 +21,6 @@ public:
 private:
     void skipSpaces();
     bool take(char symbol);
-    bool readDigits();
     [[noreturn]] void error(const std::string& message) const;
 
     double sum();

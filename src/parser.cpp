@@ -3,9 +3,8 @@
 
 #include <cctype>
 #include <cmath>
-#include <locale>
+#include <charconv>
 #include <numbers>
-#include <sstream>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -57,14 +56,6 @@ bool Parser::take(char symbol) {
     if (position_ == text_.size() || text_[position_] != symbol) return false;
     ++position_;
     return true;
-}
-
-bool Parser::readDigits() {
-    const auto start = position_;
-    while (position_ < text_.size() && std::isdigit(static_cast<unsigned char>(text_[position_]))) {
-        ++position_;
-    }
-    return position_ != start;
 }
 
 void Parser::error(const std::string& message) const {
@@ -144,27 +135,13 @@ double Parser::primary() {
 }
 
 double Parser::number() {
-    const auto start = position_;
-    bool hasDigits = readDigits();
-    if (position_ < text_.size() && text_[position_] == '.') {
-        ++position_;
-        hasDigits = readDigits() || hasDigits;
-    }
-    if (!hasDigits) error("Некорректное число");
-
-    if (position_ < text_.size() && (text_[position_] == 'e' || text_[position_] == 'E')) {
-        ++position_;
-        if (position_ < text_.size() && (text_[position_] == '+' || text_[position_] == '-')) {
-            ++position_;
-        }
-        if (!readDigits()) error("Некорректный порядок числа");
-    }
-
-    std::istringstream input(text_.substr(start, position_ - start));
-    input.imbue(std::locale::classic());
-    double result;
-    if (!(input >> result)) error("Число слишком велико или некорректно");
-    return finite(result);
+    const char* start = text_.data() + position_;
+    const char* end = text_.data() + text_.size();
+    double value = 0;
+    auto parsed = std::from_chars(start, end, value);
+    if (parsed.ec != std::errc{}) error("Некорректное число");
+    position_ += parsed.ptr - start;
+    return finite(value);
 }
 
 double Parser::identifier() {
@@ -197,14 +174,14 @@ double Parser::call(const std::string& name) {
         } while (take(','));
         if (!take(')')) error("Ожидалась запятая или закрывающая скобка");
     }
-    if (static_cast<int>(args.size()) != operation->arity()) {
+    if (static_cast<int>(args.size()) != operation->arity) {
         error("Неверное число аргументов у " + name);
     }
     if (checkOnly_) {
-        if (operation->isFormula()) dependencies_.push_back(name);
+        if (!operation->formula.empty()) dependencies_.push_back(name);
         return 0;
     }
-    return finite(operation->invoke(calculator_, args, depth_));
+    return finite(operation->execute(calculator_, args, depth_));
 }
 
 }

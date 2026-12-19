@@ -1,34 +1,34 @@
 #pragma once
 
-#include "operation_registry.hpp"
-
-#include <cstddef>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <string>
+#include <vector>
+
+#include "operation.hpp"
 
 namespace calc {
 
 class Calculator {
 public:
-    using Registry = OperationRegistry::Entries;
-    static constexpr std::size_t maxSavedFormulas = 256;
+    using Operations = std::map<std::string, std::shared_ptr<const Operation>>;
 
-    double evaluate(const std::string& expression) const;
-    static std::string format(double value);
-
-    void registerOperation(std::string name, std::shared_ptr<const Operation> operation);
-    void addFormula(const std::string& name, int arity, const std::string& formula);
+    explicit Calculator(std::filesystem::path file = {});
+    double evaluate(const std::string& text) const;
+    void addFormula(const std::string& name, int arity, const std::string& text);
     void removeFormula(const std::string& name);
-    const Operation* findOperation(const std::string& name) const { return registry_.find(name); }
-    const Registry& operations() const { return registry_.entries(); }
-    std::size_t formulaCount() const { return registry_.formulaNames().size(); }
-
-    void save(const std::filesystem::path& path) const;
-    void load(const std::filesystem::path& path);
+    void load();
+    const Operation* findOperation(const std::string& name) const;
+    const Operations& operations() const { return operations_; }
 
 private:
-    OperationRegistry registry_;
+    void registerFormula(const std::string& name, int arity, const std::string& text);
+    void save() const;
+
+    std::filesystem::path file_;
+    Operations operations_;
+    std::vector<std::string> formulaNames_;
 };
 
 }

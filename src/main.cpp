@@ -1,4 +1,4 @@
-#include "gui/calculator_window.hpp"
+#include "calculator_window.hpp"
 
 #include <QApplication>
 #include <QStandardPaths>
