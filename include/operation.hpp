@@ -1,6 +1,5 @@
 #pragma once
 
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -22,11 +21,16 @@ public:
 
 class BuiltinOperation : public Operation {
 public:
-    BuiltinOperation(int arity, std::function<double(const std::vector<double>&)> function);
+    using OneArgument = double (*)(double);
+    using TwoArguments = double (*)(double, double);
+
+    explicit BuiltinOperation(OneArgument function);
+    explicit BuiltinOperation(TwoArguments function);
     double execute(const Calculator&, const std::vector<double>& args, int) const override;
 
 private:
-    std::function<double(const std::vector<double>&)> function_;
+    OneArgument one_ = nullptr;
+    TwoArguments two_ = nullptr;
 };
 
 class FormulaOperation : public Operation {

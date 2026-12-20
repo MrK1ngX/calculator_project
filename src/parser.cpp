@@ -83,18 +83,13 @@ double Parser::product() {
         if (take('*')) {
             const double right = unary();
             if (!checkOnly_) value = finite(value * right);
-        } else if (take('/')) {
-            const double right = unary();
-            if (checkOnly_) continue;
-            if (right == 0) error("Деление на ноль");
-            value = finite(value / right);
-        } else if (take('%')) {
-            const double right = unary();
-            if (checkOnly_) continue;
-            if (right == 0) error("Остаток от деления на ноль");
-            value = finite(std::fmod(value, right));
         } else {
-            return value;
+            const bool divide = take('/');
+            if (!divide && !take('%')) return value;
+            const double right = unary();
+            if (checkOnly_) continue;
+            if (right == 0) error(divide ? "Деление на ноль" : "Остаток от деления на ноль");
+            value = finite(divide ? value / right : std::fmod(value, right));
         }
     }
 }

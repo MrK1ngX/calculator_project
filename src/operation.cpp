@@ -2,15 +2,18 @@
 #include "parser.hpp"
 
 #include <stdexcept>
-#include <utility>
 
 namespace calc {
 
-BuiltinOperation::BuiltinOperation(int arity, std::function<double(const std::vector<double>&)> function)
-    : Operation(arity), function_(std::move(function)) {}
+BuiltinOperation::BuiltinOperation(OneArgument function)
+    : Operation(1), one_(function) {}
+
+BuiltinOperation::BuiltinOperation(TwoArguments function)
+    : Operation(2), two_(function) {}
 
 double BuiltinOperation::execute(const Calculator&, const std::vector<double>& args, int) const {
-    return function_(args);
+    if (arity == 1) return one_(args[0]);
+    return two_(args[0], args[1]);
 }
 
 FormulaOperation::FormulaOperation(const Calculator& calculator, int arity, const std::string& text)

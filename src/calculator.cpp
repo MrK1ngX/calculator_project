@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 #include <windows.h>
@@ -11,13 +12,11 @@
 namespace calc {
 
 Calculator::Calculator(std::filesystem::path file) : file_(std::move(file)) {
-    auto addOne = [this](const std::string& name, double (*function)(double)) {
-        operations_[name] = std::make_shared<BuiltinOperation>(1,
-            [function](const std::vector<double>& args) { return function(args[0]); });
+    auto addOne = [this](const std::string& name, BuiltinOperation::OneArgument function) {
+        operations_[name] = std::make_shared<BuiltinOperation>(function);
     };
-    auto addTwo = [this](const std::string& name, double (*function)(double, double)) {
-        operations_[name] = std::make_shared<BuiltinOperation>(2,
-            [function](const std::vector<double>& args) { return function(args[0], args[1]); });
+    auto addTwo = [this](const std::string& name, BuiltinOperation::TwoArguments function) {
+        operations_[name] = std::make_shared<BuiltinOperation>(function);
     };
 
     addOne("sqrt", std::sqrt);
@@ -46,10 +45,10 @@ const Operation* Calculator::findOperation(const std::string& name) const {
 
 void Calculator::registerFormula(const std::string& name, int arity, const std::string& text) {
     const std::string letters = "abcdefghijklmnopqrstuvwxyz";
-    if (name.empty() || name.size() > 32 || letters.find(name[0]) == std::string::npos ||
-        name.find_first_not_of(letters + "0123456789_") != std::string::npos) {
-        throw std::runtime_error("Имя должно начинаться со строчной латинской буквы");
-    }
+    if (name.empty() || name.size() > 32 || letters.find(name.front()) == std::string::npos)
+        throw std::runtime_error("Имя от 1 до 32 символов должно начинаться со строчной латинской буквы");
+    if (name.find_first_not_of(letters + "0123456789_") != std::string::npos)
+        throw std::runtime_error("В имени можно использовать строчные латинские буквы, цифры и _");
     if (name == "x" || name == "y" || name == "pi" || name == "e" || findOperation(name)) {
         throw std::runtime_error("Имя уже занято");
     }
@@ -117,12 +116,13 @@ void Calculator::load() {
     while (std::getline(input, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
-        auto tab = line.find('\t');
-        if (tab == std::string::npos || tab + 2 >= line.size() || line[tab + 2] != '\t' ||
-            (line[tab + 1] != '1' && line[tab + 1] != '2')) {
+        std::istringstream row(line);
+        std::string name, count, formula;
+        if (!std::getline(row, name, '\t') || !std::getline(row, count, '\t') ||
+            !std::getline(row, formula) || (count != "1" && count != "2")) {
             throw std::runtime_error("Неверный формат файла формул");
         }
-        copy.registerFormula(line.substr(0, tab), line[tab + 1] - '0', line.substr(tab + 3));
+        copy.registerFormula(name, count == "1" ? 1 : 2, formula);
     }
     if (input.bad()) throw std::runtime_error("Ошибка чтения файла формул");
     *this = std::move(copy);
