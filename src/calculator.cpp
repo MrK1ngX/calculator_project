@@ -67,12 +67,11 @@ void Calculator::addFormula(const std::string& name, int arity, const std::strin
 
 void Calculator::removeFormula(const std::string& name) {
     const Operation* operation = findOperation(name);
-    if (!operation || operation->formula.empty()) {
+    if (!operation || operation->formula().empty()) {
         throw std::runtime_error("Выберите пользовательскую операцию");
     }
     for (const std::string& other : formulaNames_) {
-        const auto& names = operations_.at(other)->dependencies;
-        if (std::find(names.begin(), names.end(), name) != names.end()) {
+        if (operations_.at(other)->dependsOn(name)) {
             throw std::runtime_error("Операция используется другой пользовательской формулой");
         }
     }
@@ -94,7 +93,7 @@ void Calculator::save() const {
     if (!output) throw std::runtime_error("Не удалось открыть файл для записи");
     for (const std::string& name : formulaNames_) {
         const auto& operation = operations_.at(name);
-        output << name << '\t' << operation->arity << '\t' << operation->formula << '\n';
+        output << name << '\t' << operation->arity() << '\t' << operation->formula() << '\n';
     }
     output.close();
     if (output && MoveFileExW(temporary.c_str(), file_.c_str(),

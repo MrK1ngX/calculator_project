@@ -169,11 +169,11 @@ double Parser::call(const std::string& name) {
         } while (take(','));
         if (!take(')')) error("Ожидалась запятая или закрывающая скобка");
     }
-    if (static_cast<int>(args.size()) != operation->arity) {
+    if (static_cast<int>(args.size()) != operation->arity()) {
         error("Неверное число аргументов у " + name);
     }
     if (checkOnly_) {
-        if (!operation->formula.empty()) dependencies_.push_back(name);
+        if (!operation->formula().empty()) dependencies_.push_back(name);
         return 0;
     }
     return finite(operation->execute(calculator_, args, depth_));

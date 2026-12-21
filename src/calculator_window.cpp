@@ -190,8 +190,8 @@ void CalculatorWindow::refreshOperations(const QString& selected) {
     for (const auto& entry : calculator_.operations()) {
         QString name = QString::fromStdString(entry.first);
         const auto& operation = entry.second;
-        QString label = name + (operation->arity == 1 ? "(x)" : "(x, y)");
-        if (!operation->formula.empty()) label += " · своя";
+        QString label = name + (operation->arity() == 1 ? "(x)" : "(x, y)");
+        if (!operation->formula().empty()) label += " · своя";
         operations_->addItem(label, name);
     }
     int index = operations_->findData(selected);
@@ -202,7 +202,7 @@ void CalculatorWindow::insertOperation() {
     QString name = operations_->currentData().toString();
     const auto* operation = calculator_.findOperation(name.toStdString());
     if (!operation) return;
-    QString text = name + (operation->arity == 1 ? "(0)" : "(0, 0)");
+    QString text = name + (operation->arity() == 1 ? "(0)" : "(0, 0)");
     int start = expression_->selectionStart();
     if (start < 0) start = expression_->cursorPosition();
     int available = expression_->maxLength() - expression_->text().size()
