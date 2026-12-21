@@ -8,8 +8,6 @@
 
 #include "operation.hpp"
 
-namespace calc {
-
 class Calculator {
 public:
     using Operations = std::map<std::string, std::shared_ptr<const Operation>>;
@@ -30,5 +28,3 @@ private:
     Operations operations_;
     std::vector<std::string> formulaNames_;
 };
-
-}

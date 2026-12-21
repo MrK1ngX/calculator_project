@@ -4,8 +4,6 @@
 #include <string_view>
 #include <vector>
 
-namespace calc {
-
 class Calculator;
 
 class Operation {
@@ -14,13 +12,14 @@ public:
     int arity() const { return arity_; }
     virtual std::string_view formula() const { return {}; }
     virtual bool dependsOn(const std::string&) const { return false; }
-    virtual double execute(const Calculator& calculator,
-                           const std::vector<double>& args, int depth) const = 0;
+    double run(const Calculator& calculator, const std::vector<double>& args, int depth) const;
 
 protected:
     explicit Operation(int arity) : arity_(arity) {}
 
 private:
+    virtual double execute(const Calculator& calculator,
+                           const std::vector<double>& args, int depth) const = 0;
     const int arity_;
 };
 
@@ -31,9 +30,8 @@ public:
 
     explicit BuiltinOperation(OneArgument function);
     explicit BuiltinOperation(TwoArguments function);
-    double execute(const Calculator&, const std::vector<double>& args, int) const override;
-
 private:
+    double execute(const Calculator&, const std::vector<double>& args, int) const override;
     OneArgument one_ = nullptr;
     TwoArguments two_ = nullptr;
 };
@@ -43,12 +41,9 @@ public:
     FormulaOperation(const Calculator& calculator, int arity, const std::string& text);
     std::string_view formula() const override { return formula_; }
     bool dependsOn(const std::string& name) const override;
+private:
     double execute(const Calculator& calculator,
                    const std::vector<double>& args, int depth) const override;
-
-private:
     std::string formula_;
     std::vector<std::string> dependencies_;
 };
-
-}

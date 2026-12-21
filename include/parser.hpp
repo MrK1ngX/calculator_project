@@ -5,8 +5,6 @@
 #include <string>
 #include <vector>
 
-namespace calc {
-
 class Calculator;
 
 class Parser {
@@ -19,6 +17,7 @@ public:
                                              const std::string& formula, int arity);
 
 private:
+    static double finite(double value);
     void skipSpaces();
     bool take(char symbol);
     [[noreturn]] void error(const std::string& message) const;
@@ -41,5 +40,3 @@ private:
     bool checkOnly_ = false;
     std::vector<std::string> dependencies_;
 };
-
-}

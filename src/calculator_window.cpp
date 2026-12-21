@@ -12,8 +12,6 @@
 #include <exception>
 #include <utility>
 
-namespace gui {
-
 CalculatorWindow::CalculatorWindow(std::filesystem::path file) : calculator_(std::move(file)) {
     setWindowTitle("Калькулятор");
     resize(850, 530);
@@ -211,6 +209,4 @@ void CalculatorWindow::insertOperation() {
     expression_->insert(text);
     expression_->setSelection(start + name.size() + 1, 1);
     expression_->setFocus();
-}
-
 }

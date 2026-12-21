@@ -4,7 +4,12 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace calc {
+double Operation::run(const Calculator& calculator, const std::vector<double>& args, int depth) const {
+    if (args.size() != static_cast<std::size_t>(arity_)) {
+        throw std::invalid_argument("Неверное число аргументов");
+    }
+    return execute(calculator, args, depth);
+}
 
 BuiltinOperation::BuiltinOperation(OneArgument function)
     : Operation(1), one_(function) {}
@@ -32,6 +37,4 @@ bool FormulaOperation::dependsOn(const std::string& name) const {
 double FormulaOperation::execute(const Calculator& calculator,
                                  const std::vector<double>& args, int depth) const {
     return Parser(calculator, formula_, args, depth + 1).run();
-}
-
 }

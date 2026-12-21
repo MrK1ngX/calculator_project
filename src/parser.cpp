@@ -9,16 +9,11 @@
 #include <utility>
 #include <vector>
 
-namespace calc {
-namespace {
-
-double finite(double value) {
+double Parser::finite(double value) {
     if (!std::isfinite(value)) {
         throw std::runtime_error("Результат вне области действительных чисел или переполнение");
     }
     return value;
-}
-
 }
 
 Parser::Parser(const Calculator& calculator, const std::string& expression,
@@ -176,7 +171,5 @@ double Parser::call(const std::string& name) {
         if (!operation->formula().empty()) dependencies_.push_back(name);
         return 0;
     }
-    return finite(operation->execute(calculator_, args, depth_));
-}
-
+    return finite(operation->run(calculator_, args, depth_));
 }

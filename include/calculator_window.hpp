@@ -9,8 +9,6 @@ class QListWidget;
 class QComboBox;
 class QVBoxLayout;
 
-namespace gui {
-
 class CalculatorWindow : public QWidget {
 public:
     explicit CalculatorWindow(std::filesystem::path file);
@@ -24,7 +22,7 @@ private:
     void insertOperation();
     void refreshOperations(const QString& selected = {});
 
-    calc::Calculator calculator_;
+    Calculator calculator_;
     QLineEdit* expression_;
     QLineEdit* result_;
     QListWidget* history_;
@@ -34,5 +32,3 @@ private:
     QComboBox* arity_;
     QLineEdit* formula_;
 };
-
-}

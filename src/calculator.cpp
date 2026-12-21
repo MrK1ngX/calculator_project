@@ -9,8 +9,6 @@
 #include <utility>
 #include <windows.h>
 
-namespace calc {
-
 Calculator::Calculator(std::filesystem::path file) : file_(std::move(file)) {
     auto addOne = [this](const std::string& name, BuiltinOperation::OneArgument function) {
         operations_[name] = std::make_shared<BuiltinOperation>(function);
@@ -125,6 +123,4 @@ void Calculator::load() {
     }
     if (input.bad()) throw std::runtime_error("Ошибка чтения файла формул");
     *this = std::move(copy);
-}
-
 }
